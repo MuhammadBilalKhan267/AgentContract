@@ -140,6 +140,35 @@ class InstallationTests(unittest.TestCase):
                 self.run_installer("--write", self.target, expect_success=False)
                 self.assertEqual(self.target.read_bytes(), original)
 
+    def test_examples_and_similar_headings_do_not_count_as_settings(self):
+        examples = (
+            "## AgentContract examples\n"
+            "```markdown\n## AgentContract\n- Autonomy: A10\n```\n"
+            "~~~~\n~~~\n## AgentContract\n~~~~\n"
+        )
+        self.target.write_bytes(examples.encode())
+        preview = self.run_installer().stdout
+        for _ in range(2):
+            self.run_installer("--write", self.target)
+            self.assertEqual(self.target.read_text(encoding="utf-8"), examples + "\n" + preview)
+
+    def test_unfinished_fence_or_invalid_encoding_leaves_file_intact(self):
+        for original in [b"# Examples\n```md\n", b"~~~\n", b"\xff\xfe", b"A\x00B"]:
+            with self.subTest(content=original):
+                self.target.write_bytes(original)
+                self.run_installer("--write", self.target, expect_success=False)
+                self.assertEqual(self.target.read_bytes(), original)
+
+    def test_linked_target_cannot_modify_another_file(self):
+        other = self.directory / "notes.md"
+        other.write_bytes(b"Keep this content.")
+        try:
+            os.link(other, self.target)
+        except OSError as error:
+            self.skipTest(f"Cannot create hard links on this test filesystem: {error}")
+        self.run_installer("--write", self.target, expect_success=False)
+        self.assertEqual(other.read_bytes(), b"Keep this content.")
+
     def test_invalid_arguments_create_no_files(self):
         for flag, value in [("--autonomy", "A35"), ("--transparency", "T80"), ("--updates", "yes")]:
             with self.subTest(flag=flag):

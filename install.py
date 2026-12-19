@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import stat
 import sys
 from pathlib import Path
 from string import Template
@@ -47,9 +48,43 @@ def instructions(autonomy, transparency, updates, *, project=False):
     )
 
 
+def contract_sections(text):
+    """Find AgentContract headings outside fenced Markdown examples."""
+    sections = []
+    active = False
+    fence = ""
+    for line in text.splitlines():
+        marker = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if marker:
+            run, suffix = marker.groups()
+            if not fence:
+                fence = run
+            elif run.startswith(fence) and not suffix.strip():
+                fence = ""
+        elif not fence:
+            heading = re.match(r" {0,3}#{1,6}[ \t]+(.*)", line)
+            if heading:
+                title = re.sub(r"[ \t]+#+$", "", heading[1].strip())
+                active = title.casefold() == "agentcontract"
+                if active:
+                    sections.append([])
+        if active:
+            sections[-1].append(line)
+    if fence:
+        raise ValueError("Close the unfinished Markdown code fence in AGENTS.md before installing.")
+    return ["\n".join(section).rstrip() for section in sections]
+
+
 def install(target, block):
-    if target.name != "AGENTS.md" or target.is_symlink():
-        raise ValueError("Choose a regular AGENTS.md file or a new AGENTS.md path.")
+    if target.name != "AGENTS.md":
+        raise ValueError("Choose a file named AGENTS.md.")
+    try:
+        info = target.lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink > 1:
+            raise ValueError("Choose a regular AGENTS.md file without links.")
 
     # Append without rewriting existing instructions, permissions or line endings.
     with target.open("a+b") as file:
@@ -58,13 +93,9 @@ def install(target, block):
         if "\x00" in original:
             raise ValueError("Expected a UTF-8 text file.")
         text = original.replace("\r\n", "\n")
-        sections = re.split(r"(?m)(?=^[ \t]*#{1,6}[ \t]+)", text)
-        existing = [
-            part for part in sections
-            if re.match(r"[ \t]*#+[ \t]+AgentContract\b", part, re.I)
-        ]
+        existing = contract_sections(text)
         if existing:
-            if len(existing) == 1 and existing[0].rstrip() == block.rstrip():
+            if existing == [block.rstrip()]:
                 return "Already installed"
             raise ValueError("AgentContract already configured. Edit its existing section.")
 
