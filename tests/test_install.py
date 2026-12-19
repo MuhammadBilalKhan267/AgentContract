@@ -35,6 +35,47 @@ class InstallationTests(unittest.TestCase):
         self.assertIn("Updates: auto", block)
         self.assertEqual(list(self.directory.iterdir()), [])
 
+    def test_global_defaults_only_the_omitted_level(self):
+        for flag, value, a, t in [
+            ("--autonomy", "A50", "A50", "T30"),
+            ("--transparency", "T60", "A30", "T60"),
+        ]:
+            with self.subTest(flag=flag):
+                block = self.run_installer(flag, value).stdout
+                self.assertIn(f"Autonomy: {a}\n", block)
+                self.assertIn(f"Transparency: {t}\n", block)
+
+    def test_project_writes_only_explicit_levels(self):
+        for a, t in itertools.product([None, "A50"], [None, "T60"]):
+            with self.subTest(a=a, t=t):
+                project = self.directory / f"{a}-{t}"
+                project.mkdir()
+                target = project / "AGENTS.md"
+                args = ["--project"]
+                if a:
+                    args.extend(["--autonomy", a.lower()])
+                if t:
+                    args.extend(["--transparency", t.lower()])
+                block = self.run_installer(*args).stdout
+                self.assertFalse(self.target.exists())
+                self.assertIn("## AgentContract", block.splitlines())
+                self.assertNotIn("Location:", block)
+                self.assertNotIn("Updates:", block)
+                for field, value in [("Autonomy", a), ("Transparency", t)]:
+                    if value:
+                        self.assertIn(f"- {field}: {value}", block.splitlines())
+                    else:
+                        self.assertNotIn(f"{field}:", block)
+                self.run_installer(*args, "--write", target)
+                self.run_installer(*args, "--write", target)
+                self.assertEqual(target.read_text(encoding="utf-8"), block)
+
+    def test_project_rejects_update_policy_before_writing(self):
+        self.run_installer(
+            "--project", "--updates", "off", "--write", self.target, expect_success=False,
+        )
+        self.assertEqual(list(self.directory.iterdir()), [])
+
     def test_every_pair_selects_two_installed_files(self):
         for a, t in itertools.product(range(10, 61, 10), range(10, 71, 10)):
             with self.subTest(a=a, t=t):

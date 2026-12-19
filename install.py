@@ -1,4 +1,4 @@
-"""Preview or append the global AgentContract instructions for this checkout."""
+"""Preview or append global or project AgentContract settings."""
 
 import argparse
 import re
@@ -12,20 +12,34 @@ AUTONOMY = ("A10", "A20", "A30", "A40", "A50", "A60")
 TRANSPARENCY = ("T10", "T20", "T30", "T40", "T50", "T60", "T70")
 
 
-def instructions(autonomy, transparency, updates):
-    location = ROOT.as_posix()
-    if any(char in location for char in "\r\n`"):
-        raise ValueError("Use a checkout path without newlines or backticks.")
-    required = [
-        SKILL / "SKILL.md",
-        SKILL / "updates.md",
-        SKILL / "autonomy" / f"{autonomy}.md",
-        SKILL / "transparency" / f"{transparency}.md",
-    ]
+def instructions(autonomy, transparency, updates, *, project=False):
+    if not project:
+        autonomy = autonomy or "A30"
+        transparency = transparency or "T30"
+        updates = updates or "auto"
+
+    required = [SKILL / "SKILL.md", SKILL / "updates.md"]
+    if autonomy:
+        required.append(SKILL / "autonomy" / f"{autonomy}.md")
+    if transparency:
+        required.append(SKILL / "transparency" / f"{transparency}.md")
     for path in required:
         if not path.is_file():
             raise ValueError(f"Missing contract file: {path}")
 
+    if project:
+        lines = ["## AgentContract", "", "Inherit omitted levels from the global `AGENTS.md`."]
+        if autonomy or transparency:
+            lines.append("")
+        if autonomy:
+            lines.append(f"- Autonomy: {autonomy}")
+        if transparency:
+            lines.append(f"- Transparency: {transparency}")
+        return "\n".join(lines) + "\n"
+
+    location = ROOT.as_posix()
+    if any(char in location for char in "\r\n`"):
+        raise ValueError("Use a checkout path without newlines or backticks.")
     template = ROOT / "templates" / "AGENTS.md"
     return Template(template.read_text(encoding="utf-8")).substitute(
         location=location, autonomy=autonomy, transparency=transparency, updates=updates,
@@ -63,16 +77,22 @@ def install(target, block):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--autonomy", choices=AUTONOMY, default="A30")
-    parser.add_argument("--transparency", choices=TRANSPARENCY, default="T30")
-    parser.add_argument("--updates", choices=("auto", "off"), default="auto")
+    parser.add_argument(
+        "--project", action="store_true",
+        help="Write only project overrides. Omitted levels follow the global file.",
+    )
+    parser.add_argument("--autonomy", type=str.upper, choices=AUTONOMY)
+    parser.add_argument("--transparency", type=str.upper, choices=TRANSPARENCY)
+    parser.add_argument("--updates", choices=("auto", "off"), help="Global installs only.")
     parser.add_argument(
         "--write", type=Path, metavar="AGENTS.md",
-        help="Append to this global file. Omit to print a preview.",
+        help="Append to this file. Omit to print a preview.",
     )
     args = parser.parse_args()
+    if args.project and args.updates is not None:
+        parser.error("--updates applies only to global installations.")
     try:
-        block = instructions(args.autonomy, args.transparency, args.updates)
+        block = instructions(args.autonomy, args.transparency, args.updates, project=args.project)
         if args.write:
             print(f"{install(args.write, block)}: {args.write}")
         else:
