@@ -1,5 +1,6 @@
 ---
 name: agent-contract
+license: MIT
 description: Apply AgentContract when the user or an AGENTS.md selects it. Resolve autonomy (A10–A60) and transparency (T10–T70) before acting, including requests such as "Use A30 T50".
 ---
 

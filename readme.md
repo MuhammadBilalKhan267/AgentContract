@@ -64,3 +64,7 @@ For a temporary override, say “Use A20 for this task” or “Use T60 for the 
 ## Verify a checkout
 
 Run `python -B -m unittest discover -s tests -v` from the repository root to check setup and all 42 level pairs. Use the [behavior scenarios](tests/scenarios.md) to evaluate how an agent applies the instructions.
+
+## License
+
+[MIT License](LICENSE)
