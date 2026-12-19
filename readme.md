@@ -1,5 +1,7 @@
 # AgentContract
 
+[![Latest release](https://img.shields.io/github/v/release/MuhammadBilalKhan267/AgentContract?label=version&color=70e4c1)](https://github.com/MuhammadBilalKhan267/AgentContract/releases/latest)
+
 **Choose how far your coding agent can go and how much it explains.**
 
 “Edit locally, leave the commit to me, and tell me what changed.” Save that once as `A30 T30` in `AGENTS.md`. Next time, just describe the task.
