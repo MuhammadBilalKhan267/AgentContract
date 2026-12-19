@@ -4,19 +4,19 @@ Choose what your AI agent can do independently and how much it must explain.
 
 > Use A30 T50. Fix the ranking bug and run the tests.
 
-The agent can edit local files and run tests. It leaves Git untouched and explains the important code with snippets. Switch to **T10** for a status-only report or **T70** for a walkthrough from first principles.
+The agent can edit local files and run tests. It leaves the project's Git history and staging area unchanged and explains the important code with snippets. Switch to **T10** for a status-only report or **T70** for a walkthrough from first principles.
 
 AgentContract is a Markdown skill. It guides agents that can read your instructions and local files. Your agent's tools, sandbox and approval rules enforce access.
 
 ## Get started
 
-For one task, give your agent the path to [SKILL.md](skills/agent-contract/SKILL.md) and your preferred levels. No installation is required.
+For one task without installation, give your agent the path to [SKILL.md](skills/agent-contract/SKILL.md) and both levels.
 
-For future tasks, replace the source in this request with a trusted repository URL or local checkout path.
+To install once for future tasks, send this to your agent.
 
-> Install AgentContract from `<source>`. Add it to my global `AGENTS.md` with A30 T30 and automatic updates. Preserve my existing instructions.
+> Install AgentContract from https://github.com/MuhammadBilalKhan267/AgentContract in a dedicated checkout. Add it to my global `AGENTS.md` with automatic updates. Preserve my existing instructions.
 
-Follow the [installation steps](INSTALL.md) for agent-assisted or manual setup. To verify, start a new session and ask “Which levels apply here, and what is the first action that would require my approval?”
+The installer saves both levels in your global `AGENTS.md`. Omitted levels start at **A30** and **T30**. Automatic updates check the installation once per session and apply reviewed fast-forwards. For offline use, request `Updates: off`. See [installation](INSTALL.md) for setup and verification.
 
 ## Autonomy
 
@@ -47,19 +47,22 @@ These levels govern progress updates and final reports. You still get the reques
 | [T60 Detailed walkthrough](skills/agent-contract/transparency/T60.md) | Every changed function and every added, modified or deleted line. |
 | [T70 Comprehensive](skills/agent-contract/transparency/T70.md) | Every line in scope, including existing code, syntax, standard functions and parameters. |
 
-## Change one setting at a time
+## Set levels by scope
 
-The defaults are **A30 T30**. The agent resolves each setting separately, starting with the task, then the session, project, global file and defaults. A project needs your approval to raise autonomy above your global level.
+Start with the saved global levels. Each scope overrides only the settings it specifies.
 
-To request more explanation in one repository, add this section to its `AGENTS.md`. The repository inherits your autonomy setting.
+**Global → Project → Session → Task** (most specific wins)
 
-```markdown
-## AgentContract
+| Tell your agent | What happens |
+| --- | --- |
+| “Set A50 for this project.” | The agent saves `Autonomy: A50` in the repository's `AGENTS.md`. Transparency stays unchanged. |
+| “Use A60 for this task.” | A60 applies immediately. The next task returns to A50 in this project. |
+| “Use T50 for this session.” | T50 lasts until the session ends. No file changes. |
+| “Set T40 globally.” | The agent saves T40 in your global `AGENTS.md` for projects that inherit it. |
 
-- Transparency: T50
-```
+Only you can instruct the agent to change a level. It uses saved settings without asking again. Review the `## AgentContract` section in unfamiliar repositories because anyone who edits that section can affect the agent's behavior.
 
-For a temporary override, say “Use A20 for this task” or “Use T60 for the rest of this session.” A specific one-time permission such as “Commit this fix” leaves your levels unchanged.
+**Direct requests work at any level.** At A20, “Push this branch” tells the agent to push once and keep A20. At T10, “Explain this function” still gets you the explanation. Neither request changes your settings.
 
 ## Verify a checkout
 
