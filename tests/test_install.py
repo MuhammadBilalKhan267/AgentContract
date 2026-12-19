@@ -1,0 +1,96 @@
+import itertools
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import install
+
+
+class InstallationTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="agent contract ")
+        self.addCleanup(temp.cleanup)
+        self.directory = Path(temp.name)
+        self.target = self.directory / "AGENTS.md"
+
+    def run_installer(self, *args, expect_success=True, script=install.ROOT / "install.py"):
+        result = subprocess.run(
+            [sys.executable, str(script), *map(str, args)],
+            cwd=self.directory, capture_output=True, text=True, encoding="utf-8",
+        )
+        if expect_success:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0)
+        return result
+
+    def test_preview_uses_checkout_location_and_writes_nothing(self):
+        block = self.run_installer().stdout
+        self.assertIn(install.ROOT.as_posix(), block)
+        self.assertIn("Autonomy: A30", block)
+        self.assertIn("Transparency: T30", block)
+        self.assertIn("Updates: auto", block)
+        self.assertEqual(list(self.directory.iterdir()), [])
+
+    def test_every_pair_selects_two_installed_files(self):
+        for a, t in itertools.product(range(10, 61, 10), range(10, 71, 10)):
+            with self.subTest(a=a, t=t):
+                block = self.run_installer("--autonomy", f"A{a}", "--transparency", f"T{t}").stdout
+                self.assertIn(f"Autonomy: A{a}\n", block)
+                self.assertIn(f"Transparency: T{t}\n", block)
+
+    def test_new_file_and_repeat_installation(self):
+        args = ["--autonomy", "A20", "--transparency", "T70", "--updates", "off"]
+        preview = self.run_installer(*args).stdout
+        self.run_installer(*args, "--write", self.target)
+        self.run_installer(*args, "--write", self.target)
+        self.assertEqual(self.target.read_text(encoding="utf-8"), preview)
+        self.assertIn("Updates: off", preview)
+
+    def test_append_preserves_existing_bytes_and_newlines(self):
+        original = "\ufeff# Rules\r\n\r\nKeep café names.".encode("utf-8")
+        self.target.write_bytes(original)
+        self.run_installer("--write", self.target)
+        installed = self.target.read_bytes()
+        self.assertTrue(installed.startswith(original + b"\r\n\r\n## AgentContract"))
+        self.assertNotIn(b"\n", installed.replace(b"\r\n", b""))
+        self.run_installer("--write", self.target)
+        self.assertEqual(self.target.read_bytes(), installed)
+
+    def test_conflicting_settings_leave_user_file_unchanged(self):
+        self.run_installer("--write", self.target, "--autonomy", "A10")
+        original = self.target.read_bytes()
+        self.run_installer("--write", self.target, expect_success=False)
+        self.assertEqual(self.target.read_bytes(), original)
+
+    def test_unrelated_following_section_is_preserved(self):
+        block = self.run_installer().stdout
+        original = (block + "\n## Other rules\n\nStay local.\n").encode("utf-8")
+        self.target.write_bytes(original)
+        self.run_installer("--write", self.target)
+        self.assertEqual(self.target.read_bytes(), original)
+
+    def test_duplicate_sections_and_settings_are_rejected(self):
+        block = self.run_installer().stdout
+        for extra in ["- Autonomy: A60\n", "\n" + block]:
+            with self.subTest(extra=extra):
+                original = (block + extra).encode("utf-8")
+                self.target.write_bytes(original)
+                self.run_installer("--write", self.target, expect_success=False)
+                self.assertEqual(self.target.read_bytes(), original)
+
+    def test_invalid_arguments_create_no_files(self):
+        for flag, value in [("--autonomy", "A35"), ("--transparency", "T80"), ("--updates", "yes")]:
+            with self.subTest(flag=flag):
+                self.run_installer("--write", self.target, flag, value, expect_success=False)
+        self.run_installer("--write", "other.md", expect_success=False)
+        self.assertEqual(list(self.directory.iterdir()), [])
+
+    def test_incomplete_checkout_does_not_write_configuration(self):
+        script = self.directory / "install.py"
+        shutil.copyfile(install.ROOT / "install.py", script)
+        self.run_installer("--write", self.target, script=script, expect_success=False)
+        self.assertFalse(self.target.exists())
