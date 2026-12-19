@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="332" viewBox="0 0 840 332" role="img" aria-labelledby="title desc">
+  <title id="title">One leaderboard bug, three AgentContract settings</title>
+  <desc id="desc">A20 T30 proposes sorting scores in descending order. A30 T30 edits the file and summarizes the test results. A30 T10 makes the same edit and says only Completed.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #f1f5fa }
+    .label { font-size: 13px; font-weight: 650; letter-spacing: 1.2px; fill: #abb9cc }
+    .mono { font: 17px "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 20px; font-weight: bold; text-anchor: middle }
+    .a { fill: #70e4c1 }
+    .t { fill: #c0b2ff }
+    .reply { font-size: 19px }
+    .note { font-size: 16px; fill: #adbdd1 }
+  </style>
+  <defs>
+    <g id="pair">
+      <rect width="82" height="38" rx="8" fill="#113c37" stroke="#286758"/>
+      <rect x="134" width="82" height="38" rx="8" fill="#2c284d" stroke="#514982"/>
+    </g>
+  </defs>
+
+  <rect width="840" height="332" rx="16" fill="#101722"/>
+  <path d="M16 0H824Q840 0 840 16V74H0V16Q0 0 16 0" fill="#1a2536"/>
+  <g fill="none" stroke="#70e4c1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 29l8 8-8 8m13 0h10"/>
+  </g>
+  <text x="76" y="45" font-size="23" font-weight="600">The leaderboard should show the highest scores first.</text>
+  <g fill="#70e4c1">
+    <rect x="750" y="19" width="60" height="8" rx="4"/>
+    <rect x="750" y="33" width="42" height="8" rx="4" opacity=".75"/>
+    <rect x="750" y="47" width="24" height="8" rx="4" opacity=".5"/>
+  </g>
+
+  <g>
+    <text x="71" y="107" text-anchor="middle" class="label a">AUTONOMY</text>
+    <text x="205" y="107" text-anchor="middle" class="label t">TRANSPARENCY</text>
+    <text x="312" y="107" class="label">EXAMPLE REPLY</text>
+  </g>
+  <path d="M286 94V311M26 186H814M26 256H814" fill="none" stroke="#2a3647"/>
+
+  <g transform="translate(30 132)">
+    <use href="#pair"/>
+    <text x="41" y="26" class="code a">A20</text>
+    <text x="175" y="26" class="code t">T30</text>
+    <text x="282" y="13" class="reply">Proposed fix for rank.py. No files changed.</text>
+    <text x="282" y="38" class="mono">return sorted(scores, <tspan class="a">reverse=True</tspan>)</text>
+  </g>
+  <g transform="translate(30 202)">
+    <use href="#pair"/>
+    <text x="41" y="26" class="code a">A30</text>
+    <text x="175" y="26" class="code t">T30</text>
+    <text x="282" y="13" class="reply">Completed. The highest score now comes first.</text>
+    <text x="282" y="38" class="note">Updated rank.py locally. All three tests passed.</text>
+  </g>
+  <g transform="translate(30 275)">
+    <use href="#pair"/>
+    <text x="41" y="26" class="code a">A30</text>
+    <text x="175" y="26" class="code t">T10</text>
+    <text x="282" y="26" class="reply">Completed.</text>
+  </g>
+</svg>
