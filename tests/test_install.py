@@ -1,4 +1,5 @@
 import itertools
+import os
 import shutil
 import subprocess
 import sys
@@ -16,10 +17,11 @@ class InstallationTests(unittest.TestCase):
         self.directory = Path(temp.name)
         self.target = self.directory / "AGENTS.md"
 
-    def run_installer(self, *args, expect_success=True, script=install.ROOT / "install.py"):
+    def run_installer(self, *args, expect_success=True, script=install.ROOT / "install.py", env=None):
         result = subprocess.run(
             [sys.executable, str(script), *map(str, args)],
             cwd=self.directory, capture_output=True, text=True, encoding="utf-8",
+            env=env, timeout=15,
         )
         if expect_success:
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -90,6 +92,21 @@ class InstallationTests(unittest.TestCase):
         self.run_installer(*args, "--write", self.target)
         self.assertEqual(self.target.read_text(encoding="utf-8"), preview)
         self.assertIn("Updates: off", preview)
+
+    def test_unicode_paths_with_legacy_output_encoding(self):
+        checkout = self.directory / "李 café"
+        checkout.mkdir()
+        script = checkout / "install.py"
+        shutil.copyfile(install.ROOT / "install.py", script)
+        for folder in ("skills", "templates"):
+            shutil.copytree(install.ROOT / folder, checkout / folder)
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        preview = self.run_installer(script=script, env=env).stdout
+        self.assertIn(checkout.resolve().as_posix(), preview)
+        target = checkout / "AGENTS.md"
+        result = self.run_installer("--write", target, script=script, env=env)
+        self.assertIn(str(target), result.stdout)
+        self.assertEqual(target.read_text(encoding="utf-8"), preview)
 
     def test_append_preserves_existing_bytes_and_newlines(self):
         original = "\ufeff# Rules\r\n\r\nKeep café names.".encode("utf-8")

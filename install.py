@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import sys
 from pathlib import Path
 from string import Template
 
@@ -102,4 +103,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # Redirected Windows streams can default to a legacy encoding.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     main()
