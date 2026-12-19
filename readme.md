@@ -8,12 +8,13 @@
 
 <p>
   <picture>
-    <source media="(max-width: 680px)" srcset="assets/one-task-compact.svg">
-    <img src="assets/one-task.svg" width="100%" alt="Three example replies for a leaderboard bug. A20 T30 proposes a patch. A30 T30 edits locally and summarizes the tests. A30 T10 makes the fix and replies “Completed.”">
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 680px)" srcset="assets/one-task-compact.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/one-task.svg">
+    <img src="assets/one-task.gif" width="100%" alt="For the same leaderboard bug, A20 suggests a patch and A30 edits locally. T30 summarizes the tests, T10 reports only the outcome, and T70 explains each line.">
   </picture>
 </p>
 
-AgentContract is a Markdown skill. **Autonomy** (`A`) sets what the agent can do on its own. **Transparency** (`T`) sets how much it reports. Change either one without changing the other.
+AgentContract is a Markdown skill. **Autonomy** (`A`) sets what the agent can do on its own. **Transparency** (`T`) sets how much it reports. Change either one independently in `AGENTS.md` or in a prompt.
 
 ## Install
 
