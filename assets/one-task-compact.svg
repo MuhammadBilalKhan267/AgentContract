@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="444" height="354" viewBox="0 0 444 354" role="img" aria-labelledby="title">
+  <title id="title">One task, three example replies. A20 proposes a patch, A30 edits locally, and T10 reports only the outcome.</title>
+  <style>
+    text { font: 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #f1f5fa }
+    .level { font: bold 17px Consolas, monospace; text-anchor: middle }
+    .verb { font-size: 12px; font-weight: bold; letter-spacing: 1px; fill: #adbdd1 }
+    .a { fill: #70e4c1 }
+    .t { fill: #c0b2ff }
+  </style>
+  <defs>
+    <g id="pair">
+      <rect width="60" height="29" rx="6" fill="#113c37" stroke="#286758"/>
+      <rect x="69" width="60" height="29" rx="6" fill="#2c284d" stroke="#514982"/>
+    </g>
+  </defs>
+  <rect width="444" height="354" rx="14" fill="#101722"/>
+  <path d="M14 0H430Q444 0 444 14V56H0V14Q0 0 14 0" fill="#1a2536"/>
+  <path d="M21 21l7 7-7 7m12 0h9" fill="none" stroke="#70e4c1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="56" y="35" style="font-size:19px;font-weight:600">Highest scores should come first.</text>
+  <path d="M20 162H424M20 268H424" stroke="#354255"/>
+  <g transform="translate(20 70)">
+    <use href="#pair"/>
+    <text x="30" y="20" class="level a">A20</text>
+    <text x="99" y="20" class="level t">T30</text>
+    <text x="144" y="19" class="verb">SUGGEST · SUMMARY</text>
+    <text y="54">Proposed fix for rank.py. No files changed.</text>
+    <text y="78" style="font:16px Consolas,monospace">return sorted(scores, <tspan class="a">reverse=True</tspan>)</text>
+  </g>
+  <g transform="translate(20 176)">
+    <use href="#pair"/>
+    <text x="30" y="20" class="level a">A30</text>
+    <text x="99" y="20" class="level t">T30</text>
+    <text x="144" y="19" class="verb">EDIT · SUMMARY</text>
+    <text y="54">Completed. The highest score now comes first.</text>
+    <text y="78" style="fill:#adbdd1">Updated rank.py locally. All three tests passed.</text>
+  </g>
+  <g transform="translate(20 282)">
+    <use href="#pair"/>
+    <text x="30" y="20" class="level a">A30</text>
+    <text x="99" y="20" class="level t">T10</text>
+    <text x="144" y="19" class="verb">EDIT · STATUS</text>
+    <text y="54">Completed.</text>
+  </g>
+</svg>
