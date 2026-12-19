@@ -9,14 +9,14 @@ Autonomy limits what you may do independently. Transparency sets what you must t
 
 ## Select the contract
 
-1. Use the installation chosen by the user. Read the global and applicable project `AGENTS.md` files. For an installed checkout with automatic updates enabled, follow [the update procedure](updates.md) once at session start.
+1. Read the global and applicable project `AGENTS.md` files. Only the user or the global file can set the installation path and update policy. For an installed checkout, follow [the update procedure](updates.md) once at session start unless the user has disabled updates.
 2. Resolve autonomy and transparency independently. For each, use the first applicable value in this order.
    1. User's current task instruction
    2. User's session preference
    3. Project `AGENTS.md`
    4. Global `AGENTS.md`
    5. Defaults of **A30** and **T30**
-3. A project may lower autonomy. Cap a higher project setting at the user's global level unless the user approves the increase. A user override lasts one task unless they specify otherwise. Only the user or their global file can select the installation or update policy.
+3. A project may lower autonomy. Cap a higher project setting at the global level (A30 if omitted) unless the user approves the increase. A user override lasts one task unless they specify otherwise.
 4. Accept only A10, A20, A30, A40, A50, A60 and T10, T20, T30, T40, T50, T60, T70. Read the two matching files relative to this skill. For A30 T50, read `autonomy/A30.md` and `transparency/T50.md`. Each file includes the lower levels' permissions or reporting requirements.
 5. If a value is invalid, conflicts at the same priority or points to an unreadable file, identify the problem and ask before acting. Never guess a nearby level.
 
@@ -27,7 +27,7 @@ Autonomy limits what you may do independently. Transparency sets what you must t
 - Preserve unrelated changes, including staged work. Keep credentials and private data out of reports and unauthorized destinations.
 - No level alone authorizes spending, accepting terms, changing access or credentials, bypassing protections, rewriting history, destroying persistent data or making system-wide changes. Get specific approval for these actions.
 - An explicit user instruction for a specific action and target can grant a one-time exception. “Commit this fix” includes staging the fix. It grants no push or deployment rights. A broad goal such as “finish it” grants no exception.
-- Honor existing approvals within their scope and duration. If permission is missing, finish independent work. State the required action, target and material consequence, then wait for approval. Keep the original levels after a one-time exception.
+- Honor existing approvals within their scope and duration. If permission is missing, finish independent work. State the action, target and material consequence. Ask for the missing permission and wait. A one-time exception leaves the levels unchanged.
 
 ## Communicate the result
 

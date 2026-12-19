@@ -1,8 +1,8 @@
 # Update the installed contract
 
-Use the global `Updates` setting. Default to `auto`. With `off`, use the local files unchanged. For any other value, skip updates and ask the user to correct it.
+Use the user's current `Updates` preference, then the global setting. Default to `auto`. With `off`, use the local files unchanged. For any other value, skip updates and ask the user to correct it.
 
-Check once before the first task of a session. Automatic updates apply only to the dedicated AgentContract checkout and its trusted upstream. Respect approval requirements for Git and network access. Never update the project being worked on through this procedure.
+Check once before the first task of a session. `auto` permits only the steps below in the dedicated AgentContract checkout, independently of the project's autonomy level. Respect explicit restrictions and approval requirements for Git and network access. Never update the project being worked on through this procedure.
 
 1. If the checkout has local changes, no trusted upstream or no network access, keep the installed version. Never stash, reset or switch branches to update.
 2. In the installation directory, run `git fetch` for the configured upstream. Record the incoming commit with `git rev-parse "@{upstream}"`. Stop on failure, if already current or if local commits prevent a fast-forward.
